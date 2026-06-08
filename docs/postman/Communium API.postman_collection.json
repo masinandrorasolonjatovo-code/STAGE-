@@ -1,0 +1,917 @@
+{
+  "info": {
+    "_postman_id": "communium-api-local",
+    "name": "Communium API - Local",
+    "description": "Collection Postman pour tester le backend Communium en local. Les routes connectees utilisent les headers de developpement x-user-* definis dans l'environnement Communium Local.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Status code is below 500', function () {",
+          "  pm.expect(pm.response.code).to.be.below(500);",
+          "});"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "00 - Health",
+      "item": [
+        {
+          "name": "Backend root",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/"
+          }
+        },
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 - Profile",
+      "item": [
+        {
+          "name": "Current profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" },
+              { "key": "x-user-role", "value": "{{role}}" },
+              { "key": "x-user-account-type", "value": "{{accountType}}" }
+            ],
+            "url": "{{backendUrl}}/api/profile/me"
+          }
+        },
+        {
+          "name": "Upsert profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" },
+              { "key": "x-user-role", "value": "{{role}}" },
+              { "key": "x-user-account-type", "value": "{{accountType}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Masinandro\",\n  \"lastName\": \"RASOLONJATOVO\",\n  \"currentJobTitle\": \"Informaticien\",\n  \"currentCompany\": \"Ecole science de technologie fes\",\n  \"city\": \"Fes\",\n  \"country\": \"Maroc\",\n  \"headline\": \"Informaticien chez Ecole science de technologie fes\",\n  \"bio\": \"Profil de test Postman Communium.\",\n  \"publicProfileUrl\": \"{{profileUrl}}\"\n}"
+            },
+            "url": "{{backendUrl}}/api/profile/me"
+          }
+        },
+        {
+          "name": "Upload profile picture",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "profilePicture", "type": "file", "src": [] }
+              ]
+            },
+            "url": "{{backendUrl}}/api/profile/profile-picture"
+          }
+        },
+        {
+          "name": "Upload cover",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "bannerImage", "type": "file", "src": [] }
+              ]
+            },
+            "url": "{{backendUrl}}/api/profile/cover"
+          }
+        },
+        {
+          "name": "Public profile by username",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/profile/public/by-username/{{username}}"
+          }
+        },
+        {
+          "name": "Public profile by url",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/profile/public/{{profileUrl}}"
+          }
+        },
+        {
+          "name": "Search public profiles",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/profile/public?q=masinandro"
+          }
+        },
+        {
+          "name": "Check username",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/profile/check-username/{{username}}"
+          }
+        },
+        {
+          "name": "Profile posts",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "url": "{{backendUrl}}/api/profile/posts"
+          }
+        },
+        {
+          "name": "Create profile post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Publication de test depuis Postman\",\n  \"visibility\": \"PUBLIC\"\n}"
+            },
+            "url": "{{backendUrl}}/api/profile/posts"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Feed, Posts, Comments",
+      "item": [
+        {
+          "name": "Feed posts",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "url": "{{backendUrl}}/api/posts/feed"
+          }
+        },
+        {
+          "name": "Create post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "content", "value": "Publication feed depuis Postman", "type": "text" },
+                { "key": "visibility", "value": "PUBLIC", "type": "text" },
+                { "key": "file", "type": "file", "src": [] }
+              ]
+            },
+            "url": "{{backendUrl}}/api/posts"
+          }
+        },
+        {
+          "name": "Like post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/posts/{{postId}}/like"
+          }
+        },
+        {
+          "name": "Save post",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/posts/{{postId}}/save"
+          }
+        },
+        {
+          "name": "Post comments",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/posts/{{postId}}/comments"
+          }
+        },
+        {
+          "name": "Create comment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Commentaire de test Postman\"\n}"
+            },
+            "url": "{{backendUrl}}/api/posts/{{postId}}/comments"
+          }
+        },
+        {
+          "name": "Saved posts",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/saved"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Search, Network, Notifications",
+      "item": [
+        {
+          "name": "Global search",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/search?q=masinandro"
+          }
+        },
+        {
+          "name": "Profile suggestions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/profiles/suggestions"
+          }
+        },
+        {
+          "name": "Connections",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/connections"
+          }
+        },
+        {
+          "name": "Request connection",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetUserId\": 2,\n  \"message\": \"Invitation envoyee depuis Postman\"\n}"
+            },
+            "url": "{{backendUrl}}/api/connections/request"
+          }
+        },
+        {
+          "name": "Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/notifications"
+          }
+        },
+        {
+          "name": "Unread notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/notifications/unread"
+          }
+        },
+        {
+          "name": "Mark all notifications read",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/notifications/read-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Messages",
+      "item": [
+        {
+          "name": "Conversations",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "url": "{{backendUrl}}/api/messages/conversations"
+          }
+        },
+        {
+          "name": "Create conversation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"memberIds\": [2],\n  \"title\": \"Conversation Postman\"\n}"
+            },
+            "url": "{{backendUrl}}/api/messages/conversations"
+          }
+        },
+        {
+          "name": "Conversation detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/messages/{{conversationId}}"
+          }
+        },
+        {
+          "name": "Send message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"conversationId\": \"{{conversationId}}\",\n  \"body\": \"Message envoye depuis Postman\",\n  \"messageType\": \"text\"\n}"
+            },
+            "url": "{{backendUrl}}/api/messages/send"
+          }
+        },
+        {
+          "name": "Upload message files",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "conversationId", "value": "{{conversationId}}", "type": "text" },
+                { "key": "files", "type": "file", "src": [] }
+              ]
+            },
+            "url": "{{backendUrl}}/api/messages/upload"
+          }
+        },
+        {
+          "name": "Search messages",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/messages/search?q=test"
+          }
+        },
+        {
+          "name": "Patch message",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Message modifie depuis Postman\"\n}"
+            },
+            "url": "{{backendUrl}}/api/messages/{{messageId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - Settings, Dashboard, Onboarding",
+      "item": [
+        {
+          "name": "Settings account",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "url": "{{backendUrl}}/api/settings/account"
+          }
+        },
+        {
+          "name": "Patch settings account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"language\": \"fr\",\n  \"region\": \"MA\",\n  \"timezone\": \"Africa/Casablanca\"\n}"
+            },
+            "url": "{{backendUrl}}/api/settings/account"
+          }
+        },
+        {
+          "name": "Settings privacy",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/settings/privacy"
+          }
+        },
+        {
+          "name": "Dashboard overview",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" }
+            ],
+            "url": "{{backendUrl}}/api/dashboard/overview"
+          }
+        },
+        {
+          "name": "Dashboard posts",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/dashboard-posts"
+          }
+        },
+        {
+          "name": "Onboarding progress",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/onboarding/progress"
+          }
+        },
+        {
+          "name": "Onboarding tasks",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/onboarding/tasks"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Verification",
+      "item": [
+        {
+          "name": "Verification status",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "url": "{{backendUrl}}/api/verification/status"
+          }
+        },
+        {
+          "name": "Verification notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/verification/notifications"
+          }
+        },
+        {
+          "name": "Admin verifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "url": "{{backendUrl}}/api/admin/verifications"
+          }
+        },
+        {
+          "name": "Approve verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verificationId\": \"{{verificationId}}\"\n}"
+            },
+            "url": "{{backendUrl}}/api/admin/verification/approve"
+          }
+        },
+        {
+          "name": "Reject verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"verificationId\": \"{{verificationId}}\",\n  \"rejectionReason\": \"Document illisible\"\n}"
+            },
+            "url": "{{backendUrl}}/api/admin/verification/reject"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Payments, Subscriptions, Billing",
+      "item": [
+        {
+          "name": "Payment tiers",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/payment/tiers"
+          }
+        },
+        {
+          "name": "Subscriptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/subscriptions"
+          }
+        },
+        {
+          "name": "Select subscription",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"gold\"\n}"
+            },
+            "url": "{{backendUrl}}/api/subscriptions/select"
+          }
+        },
+        {
+          "name": "Payment verification code",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"plan\": \"gold\",\n  \"provider\": \"CMI\",\n  \"billingCycle\": \"monthly\",\n  \"seats\": 1\n}"
+            },
+            "url": "{{backendUrl}}/api/payments/verification-code"
+          }
+        },
+        {
+          "name": "Create payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"plan\": \"gold\",\n  \"provider\": \"CMI\",\n  \"billingCycle\": \"monthly\",\n  \"seats\": 1,\n  \"cardBrand\": \"Visa\",\n  \"cardLast4\": \"4242\",\n  \"billingEmail\": \"{{userEmail}}\",\n  \"verificationCode\": \"000000\"\n}"
+            },
+            "url": "{{backendUrl}}/api/payments/create"
+          }
+        },
+        {
+          "name": "Payment history",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/payments/history"
+          }
+        },
+        {
+          "name": "Billing subscription",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/billing/subscription"
+          }
+        },
+        {
+          "name": "Billing invoices",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/billing/invoices"
+          }
+        },
+        {
+          "name": "Legacy CMI checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tier\": \"gold\"\n}"
+            },
+            "url": "{{backendUrl}}/api/payment/checkout/cmi"
+          }
+        },
+        {
+          "name": "Legacy Stripe checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": \"{{userId}}\",\n  \"email\": \"{{userEmail}}\",\n  \"tier\": \"gold\",\n  \"currency\": \"mad\",\n  \"locale\": \"fr\"\n}"
+            },
+            "url": "{{backendUrl}}/api/payment/checkout/stripe"
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Analytics, Governance, Admin",
+      "item": [
+        {
+          "name": "Profile analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/analytics/profile"
+          }
+        },
+        {
+          "name": "Premium analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/analytics/premium"
+          }
+        },
+        {
+          "name": "Security logs",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "url": "{{backendUrl}}/api/security/logs"
+          }
+        },
+        {
+          "name": "User data rights",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/user/data-rights"
+          }
+        },
+        {
+          "name": "Export user data",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "url": "{{backendUrl}}/api/user/export-data"
+          }
+        },
+        {
+          "name": "Partners",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/partners"
+          }
+        },
+        {
+          "name": "Create admin partner",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Partenaire Postman\",\n  \"type\": \"Ecole\",\n  \"city\": \"Fes\",\n  \"website\": \"https://example.com\",\n  \"logoUrl\": \"\",\n  \"description\": \"Partenaire cree depuis Postman.\",\n  \"active\": true\n}"
+            },
+            "url": "{{backendUrl}}/api/admin/partners"
+          }
+        },
+        {
+          "name": "Create report",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"targetType\": \"post\",\n  \"targetId\": \"{{postId}}\",\n  \"reason\": \"spam\",\n  \"description\": \"Signalement de test Postman\"\n}"
+            },
+            "url": "{{backendUrl}}/api/reports"
+          }
+        },
+        {
+          "name": "Admin reports",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "x-user-id", "value": "{{userId}}" },
+              { "key": "x-user-email", "value": "{{userEmail}}" },
+              { "key": "x-user-name", "value": "{{userName}}" },
+              { "key": "x-user-username", "value": "{{username}}" }
+            ],
+            "url": "{{backendUrl}}/api/admin/reports"
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Matching IA",
+      "item": [
+        {
+          "name": "Sectors",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/matching/sectors"
+          }
+        },
+        {
+          "name": "Recommendations mock",
+          "request": {
+            "method": "GET",
+            "url": "{{backendUrl}}/api/matching/recommendations"
+          }
+        },
+        {
+          "name": "Recommendations custom",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limit\": 5,\n  \"user\": {\n    \"id\": 1,\n    \"name\": \"Masinandro\",\n    \"email\": \"{{userEmail}}\",\n    \"sector\": \"Technology\",\n    \"sub_sectors\": [\"AI\", \"SaaS\"],\n    \"years_experience\": 5,\n    \"location\": \"Fes\",\n    \"interests\": [\"innovation\", \"networking\"]\n  },\n  \"candidates\": [\n    {\n      \"id\": 2,\n      \"name\": \"Test Candidate\",\n      \"email\": \"candidate@example.com\",\n      \"sector\": \"Technology\",\n      \"sub_sectors\": [\"AI\"],\n      \"years_experience\": 4,\n      \"location\": \"Fes\",\n      \"interests\": [\"innovation\"]\n    }\n  ]\n}"
+            },
+            "url": "{{backendUrl}}/api/matching/recommendations"
+          }
+        }
+      ]
+    }
+  ]
+}
