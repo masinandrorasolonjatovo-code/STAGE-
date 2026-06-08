@@ -59,7 +59,6 @@ require("dotenv").config({ quiet: true });
 const app = express();
 const server = http.createServer(app);
 const PORT = process.env.PORT || 5000;
-const AI_SERVICE_URL = process.env.AI_SERVICE_URL || "http://localhost:8000";
 const FRONTEND_URL = process.env.FRONTEND_URL || "http://localhost:3000";
 const allowedOrigins = String(process.env.CORS_ALLOWED_ORIGINS || `${FRONTEND_URL},http://127.0.0.1:3000,http://localhost:3000`)
   .split(",")
@@ -313,7 +312,6 @@ app.get("/health", (req, res) => {
   res.json({
     status: "healthy",
     service: "communium-backend",
-    aiServiceUrl: AI_SERVICE_URL,
     timestamp: new Date().toISOString(),
   });
 });
@@ -515,27 +513,10 @@ app.post("/api/payment/checkout/paypal", async (req, res) => {
 });
 
 app.get("/api/matching/sectors", async (req, res) => {
-  try {
-    const response = await fetch(`${AI_SERVICE_URL}/api/matching/sectors-available`, {
-      method: "POST",
-    });
-
-    if (!response.ok) {
-      throw new Error(`AI service returned ${response.status}`);
-    }
-
-    const data = await response.json();
-    res.json({
-      success: true,
-      sectors: data.sectors,
-    });
-  } catch (error) {
-    res.status(503).json({
-      success: false,
-      error: "AI service unavailable",
-      details: error.message,
-    });
-  }
+  res.json({
+    success: true,
+    sectors: ["Technology", "Finance", "Education", "Health", "Marketing", "Design", "Business"],
+  });
 });
 
 app.get("/api/matching/recommendations", async (req, res) => {
@@ -591,39 +572,39 @@ app.post("/api/matching/recommendations", async (req, res) => {
 });
 
 async function fetchRecommendations(res, user, candidates, limit) {
-  try {
-    const response = await fetch(`${AI_SERVICE_URL}/api/matching/sector-based?limit=${limit}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user, candidates }),
-    });
+  const normalizedLimit = Math.max(1, Math.min(Number(limit) || 10, 50));
+  const userSectors = new Set([user?.sector, ...(user?.sub_sectors || [])].filter(Boolean).map((item) => String(item).toLowerCase()));
+  const userInterests = new Set((user?.interests || []).filter(Boolean).map((item) => String(item).toLowerCase()));
 
-    if (!response.ok) {
-      throw new Error(`AI service returned ${response.status}`);
-    }
+  const formattedMatches = (Array.isArray(candidates) ? candidates : [])
+    .map((candidate) => {
+      const candidateSectors = [candidate.sector, ...(candidate.sub_sectors || [])].filter(Boolean);
+      const commonSectors = candidateSectors.filter((item) => userSectors.has(String(item).toLowerCase()));
+      const commonInterests = (candidate.interests || []).filter((item) => userInterests.has(String(item).toLowerCase()));
+      const sameLocation = user?.location && candidate.location && String(user.location).toLowerCase() === String(candidate.location).toLowerCase();
+      const score = Math.min(100, 35 + commonSectors.length * 18 + commonInterests.length * 10 + (sameLocation ? 12 : 0));
 
-    const matches = await response.json();
-    const formattedMatches = matches.map((match) => ({
-      userId: match.user_id,
-      name: match.name,
-      sector: match.sector,
-      matchScore: match.match_score,
-      commonSectors: match.common_sectors,
-      reason: match.reason,
-    }));
+      return {
+        userId: candidate.id,
+        name: candidate.name,
+        sector: candidate.sector,
+        matchScore: score,
+        commonSectors,
+        reason: commonSectors.length
+          ? `Secteur compatible: ${commonSectors.join(", ")}`
+          : sameLocation
+            ? "Localisation compatible"
+            : "Profil a explorer",
+      };
+    })
+    .sort((a, b) => b.matchScore - a.matchScore)
+    .slice(0, normalizedLimit);
 
-    res.json({
-      success: true,
-      count: formattedMatches.length,
-      matches: formattedMatches,
-    });
-  } catch (error) {
-    res.status(503).json({
-      success: false,
-      error: "Failed to get recommendations",
-      details: error.message,
-    });
-  }
+  res.json({
+    success: true,
+    count: formattedMatches.length,
+    matches: formattedMatches,
+  });
 }
 
 const realtime = attachMessagesRealtime(server, allowedOrigins);

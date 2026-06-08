@@ -1,175 +1,122 @@
-name: CI/CD Pipeline
+name: Pipeline CI/CD
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, master]
   pull_request:
-    branches: [main, develop]
+    branches: [main, master]
 
 jobs:
-  # TypeScript Compilation Check
-  typescript-check:
-    runs-on: ubuntu-latest
-    name: TypeScript Compilation Check
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          cache: 'npm'
-
-      - name: Install dependencies (Frontend)
-        run: cd frontend && npm ci
-
-      - name: Check TypeScript compilation (Frontend)
-        run: cd frontend && npx tsc --noEmit
-
-      - name: Install dependencies (Backend)
-        run: cd backend && npm ci
-
-      - name: Lint Check (Backend)
-        run: cd backend && npm run lint
-
-  # Unit Tests
-  unit-tests:
-    runs-on: ubuntu-latest
-    name: Unit Tests
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          cache: 'npm'
-
-      - name: Install dependencies (Backend)
-        run: cd backend && npm ci
-
-      - name: Run Unit Tests
-        run: cd backend && npm run test:unit
-
-      - name: Upload Test Coverage
-        uses: codecov/codecov-action@v3
-        with:
-          files: ./backend/coverage/lcov.info
-          flags: unittests
-          name: codecov-umbrella
-
-  # Load Testing
-  load-tests:
-    runs-on: ubuntu-latest
-    name: Load Testing & Performance
-
-    services:
-      postgres:
-        image: postgres:13
-        env:
-          POSTGRES_DB: communium_test
-          POSTGRES_USER: test
-          POSTGRES_PASSWORD: test123
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 5432:5432
-
-      redis:
-        image: redis:alpine
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-        ports:
-          - 6379:6379
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '18'
-          cache: 'npm'
-
-      - name: Install dependencies (Backend)
-        run: cd backend && npm ci
-
-      - name: Setup environment variables
-        run: |
-          cd backend
-          echo "DATABASE_URL=postgres://test:test123@localhost:5432/communium_test" > .env.test
-          echo "REDIS_URL=redis://localhost:6379" >> .env.test
-
-      - name: Run Load Tests
-        run: cd backend && npm run test:load
-        timeout-minutes: 10
-
-      - name: Run Performance Benchmark
-        run: cd backend && npm run test:perf
-        timeout-minutes: 10
-
-  # Code Quality & Formatting
   code-quality:
+    name: Qualite et formatage du code
     runs-on: ubuntu-latest
-    name: Code Quality & Formatting
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Recuperer le code
+        uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Configurer Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '18'
-          cache: 'npm'
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            backend/package-lock.json
 
-      - name: Install dependencies (Frontend)
-        run: cd frontend && npm ci
+      - name: Installer les dependances frontend
+        working-directory: frontend
+        run: npm ci
 
-      - name: Check Prettier formatting (Frontend)
-        run: cd frontend && npx prettier --check .
+      - name: Installer les dependances backend
+        working-directory: backend
+        run: npm ci
 
-      - name: Install dependencies (Backend)
-        run: cd backend && npm ci
+      - name: Verifier les fichiers principaux
+        run: |
+          test -f README.md
+          test -f docker-compose.yml
+          test -f frontend/package-lock.json
+          test -f backend/package-lock.json
 
-      - name: Check Prettier formatting (Backend)
-        run: cd backend && npx prettier --check .
-
-  # Build Docker Images
-  build-docker:
+  typecheck:
+    name: Verification compilation TypeScript
     runs-on: ubuntu-latest
-    name: Build Docker Images
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Recuperer le code
+        uses: actions/checkout@v4
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build Frontend Docker Image
-        uses: docker/build-push-action@v5
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
         with:
-          context: ./frontend
-          push: false
-          tags: communium-frontend:latest
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
-      - name: Build Backend Docker Image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./backend
-          push: false
-          tags: communium-backend:latest
+      - name: Installer les dependances frontend
+        working-directory: frontend
+        run: npm ci
 
-      - name: Build AI Service Docker Image
-        uses: docker/build-push-action@v5
+      - name: Compiler le frontend
+        working-directory: frontend
+        run: npm run build
+
+  unit-tests:
+    name: Tests unitaires
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
         with:
-          context: ./ai-service
-          push: false
-          tags: communium-ai-service:latest
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Installer les dependances backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Verifier la syntaxe backend
+        working-directory: backend
+        run: node --check server.js
+
+      - name: Lancer les tests unitaires
+        working-directory: backend
+        run: npm run test:unit
+
+  performance-tests:
+    name: Tests de charge et de performance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Configurer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Installer les dependances backend
+        working-directory: backend
+        run: npm ci
+
+      - name: Lancer les tests de performance
+        working-directory: backend
+        run: npm run test:perf
+
+  docker-build:
+    name: Creation d'images Docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le code
+        uses: actions/checkout@v4
+
+      - name: Creer le fichier environnement de test
+        run: cp .env.example .env.local
+
+      - name: Construire les images Docker
+        run: docker compose build

@@ -8,7 +8,6 @@ Communium est une plateforme web full-stack pour profils professionnels, reseau,
 - Backend : Node.js / Express
 - Base de donnees : PostgreSQL
 - Cache : Redis
-- Service IA : FastAPI
 - Authentification : Clerk
 - Docker
 
@@ -18,9 +17,7 @@ Communium est une plateforme web full-stack pour profils professionnels, reseau,
 communium/
   frontend/          Application Next.js
   backend/           API Express
-  ai-service/        Service IA
   database/          Initialisation PostgreSQL
-  scripts/           Scripts utiles
   docker-compose.yml
   .env.example
 ```
@@ -68,12 +65,6 @@ Backend :
 
 ```txt
 http://localhost:5000
-```
-
-Service IA :
-
-```txt
-http://localhost:8000
 ```
 
 ## Lancer en arriere-plan
